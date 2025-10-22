@@ -1,0 +1,55 @@
+# Config Service Configuration - Development
+spring:
+  application:
+    name: config-service
+  profiles:
+    active: dev
+  cloud:
+    config:
+      server:
+        git:
+          uri: file://${user.dir}/configuration
+          default-label: main
+          clone-on-start: true
+          force-pull: true
+        native:
+          search-locations: classpath:/configuration
+      fail-fast: true
+
+server:
+  port: 8888
+  servlet:
+    context-path: /
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,configprops,refresh
+  health:
+    config:
+      enabled: true
+
+info:
+  app:
+    name: Config Service
+    description: Spring Cloud Config Server for centralized configuration management
+    version: 1.0.0
+
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG
+    org.springframework.boot.context.config: DEBUG
